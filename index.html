@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>碳循 · 个人碳足迹核算与减排智囊</title>
+  <meta name="description" content="基于大语言模型的个人碳足迹核算与减排智囊：算清碳足迹，让减排有迹可循。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><path d="M16 3C9 3 4 8 4 15s5 12 12 12c4 0 7-2 9-5-3 1-6 0-8-2 3-1 5-4 5-7-3 1-6 0-8-2 3-1 5-4 5-7-1 0-2 0-3 0z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">碳循</span>
+      <span class="brand-sub">Carbon Loop</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#calc">碳足迹核算</a>
+      <a href="#dashboard">数据看板</a>
+      <a href="#advisor">AI 智囊</a>
+      <a href="#goals">减排目标</a>
+    </nav>
+    <a class="btn btn-sm btn-primary" href="#calc">开始核算</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow">AI × 双碳 · 课程作品</div>
+        <h1>算清你的碳足迹<br><span>让减排有迹可循</span></h1>
+        <p class="hero-desc">碳循把你的日常行为换算成 kg CO₂e，用可视化看板呈现构成，再让大语言模型基于你的真实数据给出可执行的减排建议——不做空泛说教，只给能落地的行动。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#calc">立即核算 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#advisor">体验 AI 智囊</a>
+        </div>
+        <div class="hero-points">
+          <span>5 类行为数据</span>
+          <span>本地存储不上传</span>
+          <span>LLM 个性化建议</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-card vc-main">
+          <div class="vc-label">本月碳足迹</div>
+          <div class="vc-value" id="heroTotal">0.0</div>
+          <div class="vc-unit">kg CO₂e</div>
+          <div class="vc-bar"><span id="heroBar" style="width:0%"></span></div>
+          <div class="vc-foot">相当于需要 <b id="heroTrees">0</b> 棵树吸收一年</div>
+        </div>
+        <div class="visual-card vc-float vc-float-1">交通 <b id="heroTransport">0</b> kg</div>
+        <div class="visual-card vc-float vc-float-2">用电 <b id="heroPower">0</b> kg</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 核算 -->
+  <section id="calc" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-index">01</div>
+        <div>
+          <h2>碳足迹核算</h2>
+          <p>填写月均行为数据，点击核算。所有计算都在你的浏览器内完成，数据不会上传到任何服务器。</p>
+        </div>
+      </div>
+
+      <form id="calcForm" class="calc-layout">
+        <div class="form-panel" id="formPanel"></div>
+
+        <aside class="result-panel">
+          <div class="card result-card">
+            <div class="card-title">核算结果</div>
+            <div class="total-block">
+              <div class="total-number" id="totalValue">0.0</div>
+              <div class="total-unit">kg CO₂e / 月</div>
+            </div>
+            <div class="compare" id="compareText">填写左侧数据后显示与全国人均水平的对比</div>
+            <div class="donut-wrap">
+              <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="碳足迹构成环形图">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="var(--muted)" stroke-width="16"/>
+                <g id="donutSegments"></g>
+                <circle cx="60" cy="60" r="34" fill="var(--card)"/>
+                <text x="60" y="58" text-anchor="middle" class="donut-center-num" id="donutCenter">0</text>
+                <text x="60" y="74" text-anchor="middle" class="donut-center-label">kg CO₂e</text>
+              </svg>
+              <div class="legend" id="donutLegend"></div>
+            </div>
+            <div class="equiv-grid" id="equivGrid"></div>
+            <div class="result-actions">
+              <button type="button" class="btn btn-primary btn-wide" id="saveBtn">保存本次记录</button>
+              <button type="button" class="btn btn-ghost btn-wide" id="askAiBtn">让 AI 智囊解读 →</button>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </div>
+  </section>
+
+  <!-- 看板 -->
+  <section id="dashboard" class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-index">02</div>
+        <div>
+          <h2>数据看板</h2>
+          <p>每次保存的记录都会留在本机。看看你的碳足迹随时间的变化，以及各类别的占比。</p>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title">历史趋势 <span class="muted" id="historyCount">（0 条记录）</span></div>
+          <div id="historyChart" class="history-chart"><div class="empty-state">还没有记录，先在上方核算并保存一次吧。</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">类别构成</div>
+          <div id="categoryBars" class="category-bars"><div class="empty-state">保存记录后显示。</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI 智囊 -->
+  <section id="advisor" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-index">03</div>
+        <div>
+          <h2>AI 减排智囊</h2>
+          <p>基于你最近一次核算结果给出建议。默认「演示模式」无需密钥；也可切换「API 模式」，填入自己的大模型 Key 获得更自然的对话。</p>
+        </div>
+      </div>
+
+      <div class="advisor-layout">
+        <div class="card chat-card">
+          <div class="chat-head">
+            <div class="chat-title"><span class="dot"></span> 碳循智囊</div>
+            <div class="mode-switch" role="group" aria-label="智囊模式">
+              <button type="button" class="mode-btn active" data-mode="demo">演示模式</button>
+              <button type="button" class="mode-btn" data-mode="api">API 模式</button>
+            </div>
+          </div>
+          <div class="api-config" id="apiConfig" hidden>
+            <label>接口地址 <input type="text" id="apiEndpoint" value="https://api.deepseek.com/v1/chat/completions" placeholder="OpenAI 兼容接口"></label>
+            <label>模型 <input type="text" id="apiModel" value="deepseek-chat" placeholder="模型名称"></label>
+            <label>API Key <input type="password" id="apiKey" placeholder="sk-...（仅保存在当前会话）" autocomplete="off"></label>
+            <p class="muted small">密钥只保存在当前页面会话中，刷新即消失，不会写入代码或上传到本站点服务器。</p>
+          </div>
+          <div class="chat-log" id="chatLog" aria-live="polite">
+            <div class="msg msg-ai">你好，我是碳循智囊。先去上方做一次核算，我就能基于你的真实数据给建议。也可以直接问我减排相关问题。</div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="例如：我最大的排放来源是什么？怎么减？" aria-label="输入问题">
+            <button type="button" class="btn btn-primary" id="chatSend">发送</button>
+          </div>
+          <div class="quick-asks">
+            <button type="button" class="chip">给我 3 条减排建议</button>
+            <button type="button" class="chip">我最大排放来源是什么</button>
+            <button type="button" class="chip">怎么省电费</button>
+          </div>
+        </div>
+
+        <div class="card context-card">
+          <div class="card-title">当前分析上下文</div>
+          <div id="contextBox" class="context-box">尚未核算。完成核算后，这里会显示注入给模型的用户画像与碳足迹摘要。</div>
+          <div class="prompt-preview">
+            <div class="small muted">系统提示词（节选）</div>
+            <code>你是碳减排顾问。用户画像：{…}
+本月碳足迹：{total} kgCO₂e
+构成：{breakdown}
+请给出3条贴合中国大学生生活的建议，
+每条含：行动、预计月减排量、难度。
+只输出 JSON，禁止编造数据。</code>
+          </div>
+          <div class="note">
+            <b>为什么这样设计？</b><br>
+            核算交给确定性的代码，解释与陪聊交给 LLM。提示词强制「只输出 JSON、禁止编造数据」，把大模型的幻觉风险压到最低——这也是本项目对 AI 能力边界的核心认识。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 目标 -->
+  <section id="goals" class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-index">04</div>
+        <div>
+          <h2>减排目标与打卡</h2>
+          <p>设定一个可量化的月减排目标，记录你采取的行动。让"想减排"变成"做到减了多少"。</p>
+        </div>
+      </div>
+      <div class="goal-grid">
+        <div class="card">
+          <div class="card-title">本月目标</div>
+          <label class="field-label">目标月减排量（kg CO₂e）</label>
+          <div class="goal-row">
+            <input type="number" id="goalInput" min="1" step="1" value="30">
+            <button type="button" class="btn btn-primary" id="goalSet">设定目标</button>
+          </div>
+          <div class="goal-progress">
+            <div class="progress-track"><span id="goalBar" style="width:0%"></span></div>
+            <div class="progress-text"><span id="goalDone">已减排 0 kg</span><span id="goalTarget">目标 30 kg</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">行动打卡</div>
+          <div class="checkin-row">
+            <input type="text" id="actionInput" placeholder="例如：本周 2 天骑车通勤">
+            <input type="number" id="actionSaved" placeholder="减排 kg" min="0" step="0.5">
+            <button type="button" class="btn btn-primary" id="actionAdd">打卡</button>
+          </div>
+          <ul class="action-list" id="actionList"><li class="muted">暂无打卡记录</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><b>碳循</b> · 基于大语言模型的个人碳足迹核算与减排智囊</div>
+    <div class="muted">排放因子为教学演示数据，参考 IPCC 与生态环境部公开资料，不作为正式碳核算依据。</div>
+  </div>
+</footer>
+
+<script src="js/factors.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
